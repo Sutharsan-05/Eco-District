@@ -1,8 +1,8 @@
 @echo off
 TITLE EcoDistrict - Autonomous Urban Planning Swarm
 echo ==============================================================================
-echo   EcoDistrict: Autonomous Urban Zoning ^& Sustainable District Design Swarm
-echo   SDG 11 (Sustainable Cities) ^& SDG 13 (Climate Action)
+echo   EcoDistrict: Autonomous Urban Zoning and Sustainable District Design Swarm
+echo   SDG 11 (Sustainable Cities) and SDG 13 (Climate Action)
 echo ==============================================================================
 echo.
 
