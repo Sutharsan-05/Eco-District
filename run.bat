@@ -21,8 +21,8 @@ python -m pip install -r backend\requirements.txt --quiet
 echo [3/3] Initializing Database and Starting FastAPI Server on http://127.0.0.1:8080 ...
 echo.
 echo Application will be available at:
-echo   - Web Command Center: http://127.0.0.1:8000
-echo   - Interactive API Docs: http://127.0.0.1:8000/docs
+echo - Web Command Center: http://127.0.0.1:8080
+echo - Interactive API Docs: http://127.0.0.1:8080/docs
 echo.
 
 python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
