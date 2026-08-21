@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoDistrict — Autonomous Urban Zoning & Sustainable District Design Swarm</title>
+    <meta name="description" content="Autonomous multi-agent urban planning and sustainable district design platform aligning with SDG 11 & SDG 13.">
+    
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet CSS for GIS Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+    <!-- Demo / Prototype Mode Notice Banner -->
+    <div id="demo-banner" class="demo-banner">
+        <div class="demo-banner-content">
+            <span class="badge-demo"><i class="fa-solid fa-flask"></i> PROTOTYPE SIMULATION MODE</span>
+            <p>EcoDistrict Multi-Agent Swarm outputs & GIS maps are simulated for academic/demonstration purposes (SDG 11 & SDG 13).</p>
+        </div>
+        <button id="close-banner-btn" class="btn-banner-close" title="Dismiss banner">&times;</button>
+    </div>
+
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="brand-logo">
+                    <div class="logo-icon">
+                        <i class="fa-solid fa-leaf"></i>
+                        <span class="pulse-dot"></span>
+                    </div>
+                    <div class="brand-text">
+                        <h2>EcoDistrict</h2>
+                        <span class="brand-subtitle">Autonomous Urban Planning Swarm</span>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <button class="nav-btn active" data-view="dashboard" id="nav-dashboard">
+                            <i class="fa-solid fa-chart-line"></i>
+                            <span>Dashboard</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="nav-btn" data-view="planner" id="nav-planner">
+                            <i class="fa-solid fa-city"></i>
+                            <span>District Planner</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="nav-btn" data-view="agents" id="nav-agents">
+                            <i class="fa-solid fa-robot"></i>
+                            <span>Agent Swarm</span>
+                            <span class="nav-indicator" id="agent-active-count">4</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="nav-btn" data-view="compliance" id="nav-compliance">
+                            <i class="fa-solid fa-scale-balanced"></i>
+                            <span>Policy & Compliance</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="nav-btn" data-view="sustainability" id="nav-sustainability">
+                            <i class="fa-solid fa-seedling"></i>
+                            <span>Sustainability</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="nav-btn" data-view="socioeconomic" id="nav-socioeconomic">
+                            <i class="fa-solid fa-users-viewfinder"></i>
+                            <span>Socio-Economic Impact</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="nav-btn" data-view="review" id="nav-review">
+                            <i class="fa-solid fa-user-check"></i>
+                            <span>Human Review</span>
+                            <span class="nav-badge pending" id="review-pending-badge">1</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="nav-btn" data-view="logs" id="nav-logs">
+                            <i class="fa-solid fa-terminal"></i>
+                            <span>System Logs</span>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Sidebar SDG Badges & Connection Status -->
+            <div class="sidebar-footer">
+                <div class="sdg-badges">
+                    <div class="sdg-card sdg-11" title="SDG 11: Sustainable Cities and Communities (Target 11.3)">
+                        <div class="sdg-icon">11</div>
+                        <div class="sdg-info">
+                            <strong>SDG 11</strong>
+                            <span>Sustainable Cities</span>
+                        </div>
+                    </div>
+                    <div class="sdg-card sdg-13" title="SDG 13: Climate Action (Target 13.2)">
+                        <div class="sdg-icon">13</div>
+                        <div class="sdg-info">
+                            <strong>SDG 13</strong>
+                            <span>Climate Action</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="api-status-bar" id="api-status-container">
+                    <span class="status-indicator online" id="api-indicator"></span>
+                    <span id="api-status-text">Backend API Connected</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Command Header -->
+            <header class="top-header">
+                <div class="header-titles">
+                    <h1 id="page-title">EcoDistrict Command Center</h1>
+                    <p id="page-subtitle">Autonomous Urban Zoning & Sustainable District Design Swarm</p>
+                </div>
+
+                <div class="header-actions">
+                    <div class="scenario-selector-group">
+                        <label for="scenario-dropdown"><i class="fa-solid fa-layer-group"></i> Active Plan:</label>
+                        <select id="scenario-dropdown" class="form-select">
+                            <option value="">Loading scenarios...</option>
+                        </select>
+                    </div>
+
+                    <button id="btn-quick-new" class="btn btn-secondary">
+                        <i class="fa-solid fa-plus"></i> New Scenario
+                    </button>
+
+                    <div class="system-status-pill">
+                        <span class="pulse-green"></span>
+                        <strong id="system-status-indicator">SYSTEM ONLINE</strong>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Container for View Panels (Single Page Application) -->
+            <div class="views-container">
+                
+                <!-- ========================================================================= -->
+                <!-- VIEW 1: DASHBOARD -->
+                <!-- ========================================================================= -->
+                <section id="view-dashboard" class="view-panel active">
+                    <!-- KPI Cards Grid -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card kpi-carbon">
+                            <div class="kpi-icon"><i class="fa-solid fa-cloud-arrow-down"></i></div>
+                            <div class="kpi-details">
+                                <span class="kpi-label">Carbon Reduction</span>
+                                <h3 class="kpi-value" id="kpi-carbon">24.8%</h3>
+                                <span class="kpi-trend positive"><i class="fa-solid fa-arrow-down"></i> 3,100 tCO₂/yr abated</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card kpi-compliance">
+                            <div class="kpi-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                            <div class="kpi-details">
+                                <span class="kpi-label">Legal Compliance</span>
+                                <h3 class="kpi-value" id="kpi-compliance">94.0%</h3>
+                                <span class="kpi-trend positive"><i class="fa-solid fa-check"></i> 6/6 Bylaws Verified</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card kpi-housing">
+                            <div class="kpi-icon"><i class="fa-solid fa-house-chimney-user"></i></div>
+                            <div class="kpi-details">
+                                <span class="kpi-label">Affordable Housing</span>
+                                <h3 class="kpi-value" id="kpi-housing">31.0%</h3>
+                                <span class="kpi-trend positive"><i class="fa-solid fa-arrow-up"></i> +6.0% over mandate</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card kpi-green">
+                            <div class="kpi-icon"><i class="fa-solid fa-tree"></i></div>
+                            <div class="kpi-details">
+                                <span class="kpi-label">Green Space</span>
+                                <h3 class="kpi-value" id="kpi-green">38.0%</h3>
+                                <span class="kpi-trend positive"><i class="fa-solid fa-arrow-up"></i> +8.0% above 30% min</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card kpi-transit">
+                            <div class="kpi-icon"><i class="fa-solid fa-train-subway"></i></div>
+                            <div class="kpi-details">
+                                <span class="kpi-label">Transit Accessibility</span>
+                                <h3 class="kpi-value" id="kpi-transit">82.0%</h3>
+                                <span class="kpi-trend positive"><i class="fa-solid fa-person-walking"></i> 500m Walk Radius</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GIS Map & Spatial Overview -->
+                    <div class="dashboard-row map-row">
+                        <div class="card map-card">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <i class="fa-solid fa-map-location-dot"></i>
+                                    <h3>Autonomous Urban Zoning & GIS Spatial Map</h3>
+                                </div>
+                                <div class="map-controls">
+                                    <button class="btn-chip active" data-map-layer="all">All Zones</button>
+                                    <button class="btn-chip" data-map-layer="residential">Residential</button>
+                                    <button class="btn-chip" data-map-layer="commercial">Commercial</button>
+                                    <button class="btn-chip" data-map-layer="green">Green Canopy</button>
+                                    <button class="btn-chip" data-map-layer="transit">Transit Hubs</button>
+                                    <button id="btn-toggle-heat" class="btn-chip btn-heat"><i class="fa-solid fa-fire-flame-curved"></i> Heat Risk</button>
+                                </div>
+                            </div>
+                            <div class="card-body map-body">
+                                <div id="district-map" class="district-map"></div>
+                                <div class="map-legend">
+                                    <div class="legend-item"><span class="color-dot res"></span> Residential (35%)</div>
+                                    <div class="legend-item"><span class="color-dot comm"></span> Commercial / Tech (15%)</div>
+                                    <div class="legend-item"><span class="color-dot mixed"></span> Mixed-Use Corridor (20%)</div>
+                                    <div class="legend-item"><span class="color-dot green"></span> Parks & Forests (38%)</div>
+                                    <div class="legend-item"><span class="color-dot transit"></span> Transit Lines (7%)</div>
+                                    <div class="legend-item"><span class="color-dot civic"></span> Civic & Schools (5%)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Grid -->
+                    <div class="dashboard-row charts-row">
+                        <!-- Chart 1: Carbon Reduction -->
+                        <div class="card chart-card">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <i class="fa-solid fa-chart-line"></i>
+                                    <h3>Carbon Abatement Trajectory (tCO₂/yr)</h3>
+                                </div>
+                                <span class="badge badge-info">SDG 13.2</span>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="chart-carbon" height="230"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Chart 2: Sustainability Radar -->
+                        <div class="card chart-card">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <i class="fa-solid fa-chart-pie"></i>
+                                    <h3>District Performance Index</h3>
+                                </div>
+                                <span class="badge badge-success">SDG 11.3</span>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="chart-sustainability" height="230"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Chart 3: Agent Swarm Activity -->
+                        <div class="card chart-card">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <i class="fa-solid fa-microchip"></i>
+                                    <h3>Agent Swarm Execution Activity</h3>
+                                </div>
+                                <span class="badge badge-purple">4 Agents</span>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="chart-agent-activity" height="230"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================================= -->
+                <!-- VIEW 2: DISTRICT PLANNER -->
+                <!-- ========================================================================= -->
+                <section id="view-planner" class="view-panel">
+                    <div class="planner-layout">
+                        <!-- Planner Form Card -->
+                        <div class="card planner-form-card">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <i class="fa-solid fa-sliders"></i>
+                                    <h3>District Configuration & Target Parameters</h3>
+                                </div>
+                                <div class="preset-group">
+                                    <span>Load Scenario Preset:</span>
+                                    <button class="btn-preset active" data-preset="green-valley">Green Valley</button>
+                                    <button class="btn-preset" data-preset="metro-hub">Metro Transit Hub</button>
+                                    <button class="btn-preset" data-preset="eco-industrial">Eco-Innovation</button>
+                                    <button class="btn-preset" data-preset="heritage">Historic District</button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <form id="district-form">
+                                    <div class="form-grid">
+                                        <!-- District Name -->
+                                        <div class="form-group full-width">
+                                            <label for="input-district-name">District Name <span class="req">*</span></label>
+                                            <div class="input-with-icon">
+                                                <i class="fa-solid fa-signature"></i>
+                                                <input type="text" id="input-district-name" class="form-control" value="Green Valley District" required placeholder="e.g. Neo-Aurora Sustainable Zone">
+                                            </div>
+                                        </div>
+
+                                        <!-- Population -->
+                                        <div class="form-group">
+                                            <label for="input-population">Target Population <span class="req">*</span></label>
+                                            <div class="input-with-icon">
+                                                <i class="fa-solid fa-users"></i>
+                                                <input type="number" id="input-population" class="form-control" value="50000" min="1000" max="500000" step="1000" required>
+                                            </div>
+                                            <small class="form-hint">Simulated residents for density calculation</small>
+                                        </div>
+
+                                        <!-- District Area -->
+                                        <div class="form-group">
+                                            <label for="input-area">District Area (km²) <span class="req">*</span></label>
+                                            <div class="input-with-icon">
+                                                <i class="fa-solid fa-vector-square"></i>
+                                                <input type="number" id="input-area" class="form-control" value="12.0" min="0.5" max="100.0" step="0.5" required>
+                                            </div>
+                                            <small class="form-hint">Spatial land footprint</small>
+                                        </div>
+
+                                        <!-- Affordable Housing Target -->
+                                        <div class="form-group">
+                                            <div class="label-with-val">
+                                                <label for="range-housing">Affordable Housing Target</label>
+                                                <span class="range-val" id="val-housing">30%</span>
+                                            </div>
+                                            <input type="range" id="range-housing" class="form-range" min="10" max="60" value="30">
+                                            <small class="form-hint">Mandated inclusionary quota (min 25%)</small>
+                                        </div>
+
+                                        <!-- Green Space Target -->
+                                        <div class="form-group">
+                                            <div class="label-with-val">
+                                                <label for="range-green">Public Green Space Target</label>
+                                                <span class="range-val" id="val-green">35%</span>
+                                            </div>
+                                            <input type="range" id="range-green" class="form-range" min="15" max="60" value="35">
+                                            <small class="form-hint">Parks, bio-swales & green canopy</small>
+                                        </div>
+
+                                        <!-- Carbon Reduction Target -->
+                                        <div class="form-group">
+                                            <div class="label-with-val">
+                                                <label for="range-carbon">Carbon Reduction Target</label>
+                                                <span class="range-val" id="val-carbon">25%</span>
+                                            </div>
+                                            <input type="range" id="range-carbon" class="form-range" min="10" max="60" value="25">
+                                            <small class="form-hint">SDG 13 climate mitigation target</small>
+                                        </div>
+
+                                        <!-- Transit Accessibility Target -->
+                                        <div class="form-group">
+                                            <div class="label-with-val">
+                                                <label for="range-transit">Transit Accessibility Target</label>
+                                                <span class="range-val" id="val-transit">80%</span>
+                                            </div>
+                                            <input type="range" id="range-transit" class="form-range" min="30" max="95" value="80">
+                                            <small class="form-hint">Population within 500m of mass transit</small>
+                                        </div>
+
+                                        <!-- Max Building Height -->
+                                        <div class="form-group">
+                                            <div class="label-with-val">
+                                                <label for="range-height">Max Building Height</label>
+                                                <span class="range-val" id="val-height">12 floors</span>
+                                            </div>
+                                            <input type="range" id="range-height" class="form-range" min="4" max="35" value="12">
+                                            <small class="form-hint">Zoning envelope threshold: 15 floors max</small>
+                                        </div>
+
+                                        <!-- Zoning Type -->
+                                        <div class="form-group">
+                                            <label for="select-zoning-type">Zoning Classification <span class="req">*</span></label>
+                                            <select id="select-zoning-type" class="form-select">
+                                                <option value="Mixed Use" selected>Mixed Use (Residential + Retail + Public)</option>
+                                                <option value="Sustainable Mixed District">Sustainable Mixed District (Eco-Optimized)</option>
+                                                <option value="Residential">Residential High-Density</option>
+                                                <option value="Commercial">Commercial & Tech Innovation</option>
+                                            </select>
+                                            <small class="form-hint">Permitted land-use typology</small>
+                                        </div>
+                                    </div>
+
+                                    <!-- Action Submit -->
+                                    <div class="form-actions">
+                                        <button type="submit" id="btn-generate-plan" class="btn btn-primary btn-large">
+                                            <i class="fa-solid fa-wand-magic-sparkles"></i> Generate District Plan (Launch Swarm)
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Swarm Pipeline Execution Simulation Card -->
+                        <div class="card swarm-pipeline-card">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <i class="fa-solid fa-network-wired"></i>
+                                    <h3>Multi-Agent Synthesis Pipeline</h3>
+                                </div>
+                                <span class="badge" id="pipeline-status-badge">STANDBY</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="pipeline-flow">
+                                    <!-- Step 1 -->
+                                    <div class="pipeline-step" id="step-policy">
+                                        <div class="step-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+                                        <div class="step-info">
+                                            <h4>1. Policy & Legal Agent</h4>
+                                            <p>Parses bylaws, statutory laws & zoning thresholds.</p>
+                                            <span class="step-status">Idle</span>
+                                        </div>
+                                    </div>
+                                    <!-- Step 2 -->
+                                    <div class="pipeline-step" id="step-spatial">
+                                        <div class="step-icon"><i class="fa-solid fa-draw-polygon"></i></div>
+                                        <div class="step-info">
+                                            <h4>2. Spatial Layout Agent</h4>
+                                            <p>Synthesizes 2D parcels, density & green canopy.</p>
+                                            <span class="step-status">Idle</span>
+                                        </div>
+                                    </div>
+                                    <!-- Step 3 -->
+                                    <div class="pipeline-step" id="step-socio">
+                                        <div class="step-icon"><i class="fa-solid fa-users"></i></div>
+                                        <div class="step-info">
+                                            <h4>3. Socio-Economic Agent</h4>
+                                            <p>Models housing equity, transit reach & business impact.</p>
+                                            <span class="step-status">Idle</span>
+                                        </div>
+                                    </div>
+                                    <!-- Step 4 -->
+                                    <div class="pipeline-step" id="step-env">
+                                        <div class="step-icon"><i class="fa-solid fa-leaf"></i></div>
+                                        <div class="step-info">
+                                            <h4>4. Environmental Impact Agent</h4>
+                                            <p>Computes carbon trajectory & micro-climate heat risk.</p>
+                                            <span class="step-status">Idle</span>
+                                        </div>
+                                    </div>
+                                    <!-- Step 5 -->
+                                    <div class="pipeline-step" id="step-hitl">
+                                        <div class="step-icon"><i class="fa-solid fa-user-shield"></i></div>
+                                        <div class="step-info">
+                                            <h4>5. Human Review Gate</h4>
+                                            <p>Evaluates safety triggers & dispatches for sign-off.</p>
+                                            <span class="step-status">Idle</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="pipeline-progress-box">
+                                    <div class="progress-bar-container">
+                                        <div class="progress-bar" id="pipeline-progress-bar"></div>
+                                    </div>
+                                    <p id="pipeline-log-text">Ready to synthesize autonomous urban district.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================================= -->
+                <!-- VIEW 3: AGENT SWARM -->
+                <!-- ========================================================================= -->
+                <section id="view-agents" class="view-panel">
+                    <div class="section-banner">
+                        <div>
+                            <h2>Specialist Multi-Agent Swarm</h2>
+                            <p>Collaborative autonomous agents performing decentralized zoning, spatial allocation, economic modeling, and carbon accounting.</p>
+                        </div>
+                        <button id="btn-agent-health" class="btn btn-secondary">
+                            <i class="fa-solid fa-heart-pulse"></i> Swarm Diagnostic Check
+                        </button>
+                    </div>
+
+                    <!-- Agents Cards Grid -->
+                    <div class="agents-grid">
+                        <!-- Policy Agent Card -->
+                        <div class="card agent-card" id="agent-card-policy">
+                            <div class="agent-card-header">
+                                <div class="agent-avatar policy"><i class="fa-solid fa-scale-balanced"></i></div>
+                                <div>
+                                    <h3>Policy & Legal Agent</h3>
+                                    <span class="agent-role">Bylaws & Compliance Specialist</span>
+                                </div>
+                                <span class="badge badge-success agent-status-pill">COMPLETED</span>
+                            </div>
+                            <div class="agent-card-body">
+                                <p class="agent-desc">Ingests statutory municipal codes, validates height ceilings, and prevents unlawful density configurations.</p>
+                                <div class="agent-metrics-row">
+                                    <div class="agent-metric">
+                                        <span class="metric-num" id="agent-policy-rules">6</span>
+                                        <span class="metric-name">Rules Checked</span>
+                                    </div>
+                                    <div class="agent-metric">
+                                        <span class="metric-num" id="agent-policy-violations">0</span>
+                                        <span class="metric-name">Violations</span>
+                                    </div>
+                                    <div class="agent-metric">
+                                        <span class="metric-num" id="agent-policy-score">94%</span>
+                                        <span class="metric-name">Compliance</span>
+                                    </div>
+                                </div>
+                                <div class="agent-recent-action">
+                                    <strong>Last Action:</strong>
+                                    <span id="agent-policy-action">Verified height envelope <= 15 floors and inclusionary quota</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Spatial Agent Card -->
+                        <div class="card agent-card" id="agent-card-spatial">
+                            <div class="agent-card-header">
+                                <div class="agent-avatar spatial"><i class="fa-solid fa-draw-polygon"></i></div>
+                                <div>
+                                    <h3>Spatial Layout Agent</h3>
+                                    <span class="agent-role">2D Parcel & GIS Architect</span>
+                                </div>
+                                <span class="badge badge-success agent-status-pill">COMPLETED</span>
+                            </div>
+                            <div class="agent-card-body">
+                                <p class="agent-desc">Optimizes parcel allocations, balances residential density with public green corridors and transit access.</p>
+                                <div class="agent-metrics-row">
+                                    <div class="agent-metric">
+                                        <span class="metric-num" id="agent-spatial-density">92/100</span>
+                                        <span class="metric-name">Density Score</span>
+                                    </div>
+                                    <div class="agent-metric">
+                                        <span class="metric-num" id="agent-spatial-green">38%</span>
+                                        <span class="metric-name">Green Canopy</span>
+                                    </div>
+                                    <div class="agent-metric">
+                                        <span class="metric-num" id="agent-spatial-parcels">142</span>
+                                        <span class="metric-name">Parcels Mapped</span>
+                                    </div>
+                                </div>
+                                <div class="agent-recent-action">
+                                    <strong>Last Action:</strong>
+                                    <span id="agent-spatial-action">Constructed multi-modal grid with 38% protected green canopy</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Socio-Economic Agent Card -->
+                        <div class="card agent-card" id="agent-card-socio">
+                            <div class="agent-card-header">
+                                <div class="agent-avatar socio"><i class="fa-solid fa-users"></i></div>
+                                <div>
+                                    <h3>Socio-Economic Agent</h3>
+                                    <span class="agent-role">Equity & Economic Modeler</span>
+                                </div>
+                                <span class="badge badge-success agent-status-pill">COMPLETED</span>
+                            </div>
+                            <div class="agent-card-body">
+                                <p class="agent-desc">Evaluates affordable housing accessibility, local commerce stimulation, and 15-minute city transit proximity.</p>
+                                <div class="agent-metrics-row">
+                                    <div class="agent-metric">
+                                        <span class="metric-num" id="agent-socio-afford">31%</span>
+                                        <span class="metric-name">Affordability</span>
+                                    </div>
+                                    <div class="agent-metric">
+                                        <span class="metric-num" id="agent-socio-transit">82%</span>
+                                        <span class="metric-name">Transit Reach</span>
+                                    </div>
+                                    <div class="agent-metric">
+                                        <span class="metric-num" id="agent-socio-biz">+14%</span>
+                                        <span class="metric-name">Local Commerce</span>
+                                    </div>
+                                </div>
+                                <div class="agent-recent-action">
+                                    <strong>Last Action:</strong>
+                                    <span id="agent-socio-action">Simulated 15-minute city radius and local commerce boost (+14%)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Environmental Agent Card -->
+                        <div class="card agent-card" id="agent-card-env">
+                            <div class="agent-card-header">
+                                <div class="agent-avatar env"><i class="fa-solid fa-leaf"></i></div>
+                                <div>
+                                    <h3>Environmental Impact Agent</h3>
+                                    <span class="agent-role">Climate & Heat Analytics</span>
+                                </div>
+                                <span class="badge badge-success agent-status-pill">COMPLETED</span>
+                            </div>
+                            <div class="agent-card-body">
+                                <p class="agent-desc">Quantifies district carbon emissions, forecasts micro-climate heat island index, and solar microgrid potential.</p>
+                                <div class="agent-metrics-row">
+                                    <div class="agent-metric">
+                                        <span class="metric-num" id="agent-env-carbon">24.8%</span>
+                                        <span class="metric-name">Carbon Abated</span>
+                                    </div>
+                                    <div class="agent-metric">
+                                        <span class="metric-num" id="agent-env-heat">Low</span>
+                                        <span class="metric-name">Heat Risk</span>
+                                    </div>
+                                    <div class="agent-metric">
+                                        <span class="metric-num" id="agent-env-solar">72%</span>
+                                        <span class="metric-name">Solar Potential</span>
+                                    </div>
+                                </div>
+                                <div class="agent-recent-action">
+                                    <strong>Last Action:</strong>
+                                    <span id="agent-env-action">Calculated net carbon reduction (12,500 -> 9,400 tCO2/yr)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================================= -->
+                <!-- VIEW 4: POLICY & COMPLIANCE -->
+                <!-- ========================================================================= -->
+                <section id="view-compliance" class="view-panel">
+                    <div class="compliance-overview-row">
+                        <!-- Score Card -->
+                        <div class="card score-summary-card">
+                            <div class="card-body text-center">
+                                <div class="score-circle" id="compliance-score-circle">
+                                    <span class="score-number" id="compliance-score-big">94%</span>
+                                    <span class="score-label">Overall Legal Score</span>
+                                </div>
+                                <h3 id="compliance-status-text">Statutory Compliance Verified</h3>
+                                <p>Evaluated against municipal zoning bylaws and master urban design guidelines.</p>
+                            </div>
+                        </div>
+
+                        <!-- Categories Grid -->
+                        <div class="card categories-card">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <i class="fa-solid fa-list-check"></i>
+                                    <h3>Statutory Category Status</h3>
+                                </div>
+                                <button id="btn-add-rule-modal" class="btn btn-secondary btn-sm">
+                                    <i class="fa-solid fa-plus"></i> Add Zoning Rule
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div class="compliance-categories-grid">
+                                    <div class="cat-pill pass" id="cat-height">
+                                        <span class="cat-name"><i class="fa-solid fa-building"></i> Building Height</span>
+                                        <span class="cat-badge">PASS</span>
+                                    </div>
+                                    <div class="cat-pill pass" id="cat-density">
+                                        <span class="cat-name"><i class="fa-solid fa-people-roof"></i> Residential Density</span>
+                                        <span class="cat-badge">PASS</span>
+                                    </div>
+                                    <div class="cat-pill pass" id="cat-green">
+                                        <span class="cat-name"><i class="fa-solid fa-tree"></i> Green Space</span>
+                                        <span class="cat-badge">PASS</span>
+                                    </div>
+                                    <div class="cat-pill pass" id="cat-housing">
+                                        <span class="cat-name"><i class="fa-solid fa-hand-holding-dollar"></i> Affordable Housing</span>
+                                        <span class="cat-badge">PASS</span>
+                                    </div>
+                                    <div class="cat-pill pass" id="cat-transit">
+                                        <span class="cat-name"><i class="fa-solid fa-bus"></i> Transit Access</span>
+                                        <span class="cat-badge">PASS</span>
+                                    </div>
+                                    <div class="cat-pill pass" id="cat-zoning">
+                                        <span class="cat-name"><i class="fa-solid fa-cubes"></i> Zoning Compatibility</span>
+                                        <span class="cat-badge">PASS</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Compliance Rules Table -->
+                    <div class="card rules-table-card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fa-solid fa-table-list"></i>
+                                <h3>Municipal Bylaw Rules Audit</h3>
+                            </div>
+                        </div>
+                        <div class="card-body table-responsive">
+                            <table class="data-table" id="compliance-table">
+                                <thead>
+                                    <tr>
+                                        <th>Rule Name</th>
+                                        <th>Category</th>
+                                        <th>Requirement Threshold</th>
+                                        <th>Current Scenario Value</th>
+                                        <th>Status</th>
+                                        <th>Policy Evaluation Notes</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="compliance-table-body">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================================= -->
+                <!-- VIEW 5: SUSTAINABILITY -->
+                <!-- ========================================================================= -->
+                <section id="view-sustainability" class="view-panel">
+                    <div class="sustainability-kpis">
+                        <!-- Carbon Footprint Card -->
+                        <div class="card env-kpi-card">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <i class="fa-solid fa-smog"></i>
+                                    <h3>Annual Carbon Footprint</h3>
+                                </div>
+                                <span class="badge badge-info">SDG 13.2</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="carbon-compare-box">
+                                    <div class="compare-item baseline">
+                                        <span class="sub-label">Baseline Emission</span>
+                                        <h4 id="env-baseline-carbon">12,500</h4>
+                                        <span class="unit">tCO₂ / year</span>
+                                    </div>
+                                    <div class="compare-arrow">
+                                        <i class="fa-solid fa-arrow-right"></i>
+                                        <span class="badge badge-success" id="env-carbon-reduction-badge">-24.8%</span>
+                                    </div>
+                                    <div class="compare-item proposed">
+                                        <span class="sub-label">EcoDistrict Proposed</span>
+                                        <h4 id="env-proposed-carbon">9,400</h4>
+                                        <span class="unit">tCO₂ / year</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Heat Risk & Green Canopy -->
+                        <div class="card env-kpi-card">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <i class="fa-solid fa-temperature-arrow-down"></i>
+                                    <h3>Micro-Climate & Urban Heat</h3>
+                                </div>
+                                <span class="badge badge-success" id="env-heat-badge">LOW RISK</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="heat-gauge-container">
+                                    <div class="heat-meter">
+                                        <div class="heat-meter-fill low" id="heat-meter-fill"></div>
+                                    </div>
+                                    <div class="heat-labels">
+                                        <span>Low Heat Island Risk</span>
+                                        <span>Moderate</span>
+                                        <span>Severe</span>
+                                    </div>
+                                </div>
+                                <p class="env-note">Protected green canopy of <strong id="env-green-pct">38.0%</strong> mitigates surface temperatures by an estimated 2.4°C across all residential zones.</p>
+                            </div>
+                        </div>
+
+                        <!-- Renewable Potential -->
+                        <div class="card env-kpi-card">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <i class="fa-solid fa-solar-panel"></i>
+                                    <h3>Renewable Energy Potential</h3>
+                                </div>
+                                <span class="badge badge-purple">Clean Power</span>
+                            </div>
+                            <div class="card-body text-center">
+                                <h3 class="big-metric" id="env-renewable-pot">72.0%</h3>
+                                <p>Rooftop solar and community microgrid integration capacity across commercial and civic parcels.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sustainability Visual Breakdown -->
+                    <div class="dashboard-row charts-row">
+                        <div class="card chart-card">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <i class="fa-solid fa-chart-column"></i>
+                                    <h3>Sector Emission Breakdown (Baseline vs Proposed)</h3>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="chart-sector-carbon" height="230"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="card chart-card">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <i class="fa-solid fa-chart-pie"></i>
+                                    <h3>Spatial Land Canopy Distribution</h3>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="chart-land-distribution" height="230"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================================= -->
+                <!-- VIEW 6: SOCIO-ECONOMIC IMPACT -->
+                <!-- ========================================================================= -->
+                <section id="view-socioeconomic" class="view-panel">
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-icon"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+                            <div class="kpi-details">
+                                <span class="kpi-label">Housing Affordability</span>
+                                <h3 class="kpi-value" id="socio-afford">31.0%</h3>
+                                <span class="kpi-trend positive">Inclusive zoning buffer</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card">
+                            <div class="kpi-icon"><i class="fa-solid fa-route"></i></div>
+                            <div class="kpi-details">
+                                <span class="kpi-label">Transit Accessibility</span>
+                                <h3 class="kpi-value" id="socio-transit">82.0%</h3>
+                                <span class="kpi-trend positive">High-frequency corridor</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card">
+                            <div class="kpi-icon"><i class="fa-solid fa-shop"></i></div>
+                            <div class="kpi-details">
+                                <span class="kpi-label">Local Business Impact</span>
+                                <h3 class="kpi-value" id="socio-biz">+14.0%</h3>
+                                <span class="kpi-trend positive">Commerce stimulation</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card">
+                            <div class="kpi-icon"><i class="fa-solid fa-briefcase"></i></div>
+                            <div class="kpi-details">
+                                <span class="kpi-label">Job Creation Index</span>
+                                <h3 class="kpi-value" id="socio-job">88.5 / 100</h3>
+                                <span class="kpi-trend positive">Commercial diversification</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card">
+                            <div class="kpi-icon"><i class="fa-solid fa-people-group"></i></div>
+                            <div class="kpi-details">
+                                <span class="kpi-label">Population Density</span>
+                                <h3 class="kpi-value" id="socio-density">4,167</h3>
+                                <span class="kpi-trend positive">people / km²</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-row charts-row">
+                        <div class="card chart-card">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <i class="fa-solid fa-chart-column"></i>
+                                    <h3>Socio-Economic Dimension Comparison</h3>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="chart-socio-compare" height="230"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="card chart-card">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <i class="fa-solid fa-chart-line"></i>
+                                    <h3>15-Minute City Access Proximity Index</h3>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="chart-15min-city" height="230"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================================= -->
+                <!-- VIEW 7: HUMAN-IN-THE-LOOP REVIEW -->
+                <!-- ========================================================================= -->
+                <section id="view-review" class="view-panel">
+                    <div class="section-banner">
+                        <div>
+                            <h2>Human Review Center (HITL Gate)</h2>
+                            <p>Certified municipal planners review and authorize high-impact zoning proposals, density shifts, and statutory variances generated by the swarm.</p>
+                        </div>
+                        <span class="badge badge-purple"><i class="fa-solid fa-user-shield"></i> Planner Oversight Active</span>
+                    </div>
+
+                    <div id="review-proposals-container" class="review-proposals-list">
+                        <!-- Populated dynamically with proposals -->
+                    </div>
+                </section>
+
+                <!-- ========================================================================= -->
+                <!-- VIEW 8: SYSTEM LOGS -->
+                <!-- ========================================================================= -->
+                <section id="view-logs" class="view-panel">
+                    <div class="card logs-card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fa-solid fa-clock-rotate-left"></i>
+                                <h3>Multi-Agent Swarm Real-Time Audit Trail</h3>
+                            </div>
+                            <div class="logs-filter-group">
+                                <select id="filter-log-agent" class="form-select sm">
+                                    <option value="All">All Agents</option>
+                                    <option value="Policy">Policy & Legal Agent</option>
+                                    <option value="Spatial">Spatial Layout Agent</option>
+                                    <option value="Socio">Socio-Economic Agent</option>
+                                    <option value="Environmental">Environmental Impact Agent</option>
+                                    <option value="Human">Human Review Gate</option>
+                                    <option value="System">System Orchestrator</option>
+                                </select>
+
+                                <select id="filter-log-status" class="form-select sm">
+                                    <option value="All">All Statuses</option>
+                                    <option value="COMPLETED">COMPLETED</option>
+                                    <option value="WARNING">WARNING</option>
+                                    <option value="ERROR">ERROR</option>
+                                    <option value="INFO">INFO</option>
+                                </select>
+
+                                <button id="btn-refresh-logs" class="btn btn-secondary btn-sm">
+                                    <i class="fa-solid fa-arrows-rotate"></i> Refresh
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body table-responsive">
+                            <table class="data-table logs-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 160px;">Timestamp</th>
+                                        <th style="width: 220px;">Agent / Subsystem</th>
+                                        <th style="width: 280px;">Action</th>
+                                        <th>Result & Evidence Summary</th>
+                                        <th style="width: 120px;">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="logs-table-body">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Rule Modal -->
+    <div id="modal-add-rule" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-scale-unbalanced"></i> Add Municipal Zoning Bylaw</h3>
+                <button class="modal-close" id="btn-close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="form-add-rule">
+                    <div class="form-group">
+                        <label for="new-rule-name">Rule Title <span class="req">*</span></label>
+                        <input type="text" id="new-rule-name" class="form-control" required placeholder="e.g. Solar Canopy Coverage Standard">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-rule-category">Category <span class="req">*</span></label>
+                        <select id="new-rule-category" class="form-select">
+                            <option value="Building Height">Building Height</option>
+                            <option value="Green Space">Green Space</option>
+                            <option value="Affordable Housing">Affordable Housing</option>
+                            <option value="Residential Density">Residential Density</option>
+                            <option value="Transit Access">Transit Access</option>
+                            <option value="Zoning Compatibility">Zoning Compatibility</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="new-rule-requirement">Statutory Requirement Description <span class="req">*</span></label>
+                        <input type="text" id="new-rule-requirement" class="form-control" required placeholder="e.g. Minimum rooftop solar percentage on commercial zones">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-rule-threshold">Threshold Value <span class="req">*</span></label>
+                        <input type="number" id="new-rule-threshold" class="form-control" step="0.1" required value="20.0">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-rule-severity">Violation Severity</label>
+                        <select id="new-rule-severity" class="form-select">
+                            <option value="HIGH">HIGH (Blocking)</option>
+                            <option value="MEDIUM" selected>MEDIUM (Warning)</option>
+                            <option value="LOW">LOW (Advisory)</option>
+                        </select>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" id="btn-cancel-modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Zoning Bylaw</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Application Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
